@@ -1,0 +1,81 @@
+{% extends 'polls/base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}{{ question.question_text }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'polls:index' %}">Главная</a></li>
+                <li class="breadcrumb-item active">{{ question.question_text|truncatewords:5 }}</li>
+            </ol>
+        </nav>
+
+        <div class="card">
+            {% if question.image %}
+            <img src="{{ question.image.url }}" class="card-img-top" alt="{{ question.question_text }}">
+            {% endif %}
+            <div class="card-body">
+                <h1 class="card-title">{{ question.question_text }}</h1>
+
+                {% if question.description %}
+                <div class="card-text mb-4">
+                    {{ question.description|linebreaks }}
+                </div>
+                {% endif %}
+
+                <p class="text-muted">
+                    <small>
+                        Автор: {{ question.author.username }}<br>
+                        Опубликовано: {{ question.pub_date|date:"d.m.Y H:i" }}<br>
+                        {% if question.end_date %}
+                        Голосование завершится: {{ question.end_date|date:"d.m.Y H:i" }}
+                        {% endif %}
+                    </small>
+                </p>
+
+                <hr>
+
+                {% if error_message %}
+                <div class="alert alert-danger">
+                    {{ error_message }}
+                </div>
+                {% endif %}
+
+                {% if can_vote %}
+                <h4>Выберите вариант ответа:</h4>
+                <form action="{% url 'polls:vote' question.id %}" method="post">
+                    {% csrf_token %}
+                    {% for choice in question.choice_set.all %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" name="choice"
+                               id="choice{{ forloop.counter }}" value="{{ choice.id }}">
+                        <label class="form-check-label" for="choice{{ forloop.counter }}">
+                            {{ choice.choice_text }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary mt-3">Голосовать</button>
+                </form>
+                {% else %}
+                    {% if user_vote %}
+                    <div class="alert alert-info">
+                        <h5>Вы уже голосовали в этом опросе</h5>
+                        <p>Ваш выбор: <strong>{{ user_vote.choice.choice_text }}</strong></p>
+                        <a href="{% url 'polls:results' question.id %}" class="btn btn-outline-primary">Посмотреть результаты</a>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5>Голосование завершено</h5>
+                        <p>Вы не можете голосовать в этом опросе.</p>
+                        <a href="{% url 'polls:results' question.id %}" class="btn btn-outline-primary">Посмотреть результаты</a>
+                    </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

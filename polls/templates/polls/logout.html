@@ -1,0 +1,17 @@
+{% extends 'polls/base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body text-center">
+                <h2>Вы вышли из системы</h2>
+                <p>Спасибо за посещение нашей системы опросов!</p>
+                <div class="border-top pt-3">
+                    <a href="{% url 'polls:login' %}" class="btn btn-primary">Войти снова</a>
+                    <a href="{% url 'polls:index' %}" class="btn btn-secondary">На главную</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

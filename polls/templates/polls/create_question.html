@@ -1,0 +1,96 @@
+{% extends 'polls/base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Создание опроса{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title mb-0">Создание нового опроса</h2>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="question-form">
+                    {% csrf_token %}
+
+                    <!-- Форма вопроса -->
+                    <h5>Информация о вопросе</h5>
+                    {% bootstrap_form form %}
+
+                    <hr>
+
+                    <!-- Варианты ответов -->
+                    <h5>Варианты ответов</h5>
+                    <p class="text-muted">Добавьте как минимум 2 варианта ответа</p>
+
+                    {{ choice_formset.management_form }}
+                    <div id="choice-forms">
+                        {% for form in choice_formset %}
+                        <div class="choice-form mb-3 p-3 border rounded">
+                            {% bootstrap_form form show_label=False %}
+                            {% if form.instance.pk and form.DELETE in form %}
+                                {% bootstrap_field form.DELETE %}
+                            {% endif %}
+                            {% for hidden in form.hidden_fields %}
+                                {{ hidden }}
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" id="add-choice" class="btn btn-outline-success btn-sm mb-3">
+                        + Добавить вариант
+                    </button>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Создать опрос</button>
+                        <a href="{% url 'polls:index' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript для динамического добавления вариантов -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addButton = document.getElementById('add-choice');
+    const totalForms = document.getElementById('id_choice_set-TOTAL_FORMS');
+    const choiceForms = document.getElementById('choice-forms');
+
+    addButton.addEventListener('click', function() {
+        const formCount = parseInt(totalForms.value);
+        const newForm = choiceForms.children[0].cloneNode(true);
+
+        // Обновляем индексы в новой форме
+        newForm.innerHTML = newForm.innerHTML.replace(/choice_set-\d+-/g, `choice_set-${formCount}-`);
+        newForm.innerHTML = newForm.innerHTML.replace(/\[(\d+)\]/g, `[${formCount}]`);
+
+        // Очищаем значение поля ввода
+        const input = newForm.querySelector('input[type="text"]');
+        if (input) input.value = '';
+
+        // Показываем кнопку удаления для новых форм
+        const deleteCheckbox = newForm.querySelector('input[type="checkbox"]');
+        if (deleteCheckbox) {
+            deleteCheckbox.style.display = 'block';
+            deleteCheckbox.checked = false;
+        }
+
+        choiceForms.appendChild(newForm);
+        totalForms.value = formCount + 1;
+    });
+});
+</script>
+
+<style>
+.choice-form {
+    background-color: #f8f9fa;
+}
+.delete-checkbox {
+    margin-top: 10px;
+}
+</style>
+{% endblock %}

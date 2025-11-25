@@ -1,0 +1,58 @@
+{% extends 'polls/base.html' %}
+{% load bootstrap4 %}
+
+{% block content %}
+<div class="row">
+    <h1>Опросы</h1>
+    <div class="col-md-12">
+
+        {% if latest_question_list %}
+            <div class="row">
+                {% for question in latest_question_list %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        {% if question.image %}
+                        <img src="{{ question.image.url }}" class="card-img-top" alt="{{ question.question_text }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ question.question_text }}</h5>
+                            {% if question.description %}
+                            <p class="card-text">{{ question.description|truncatewords:20 }}</p>
+                            {% endif %}
+                            <p class="card-text">
+                                <small class="text-muted">
+                                    Опубликовано: {{ question.pub_date|date:"d.m.Y H:i" }}<br>
+                                    {% if question.end_date %}
+                                    Завершится: {{ question.end_date|date:"d.m.Y H:i" }}
+                                    {% endif %}
+                                </small>
+                            </p>
+                            <div class="btn-group" role="group">
+                                <a href="{% url 'polls:detail' question.id %}" class="btn btn-outline-primary">Подробнее</a>
+                                <a href="{% url 'polls:results' question.id %}" class="btn btn-outline-secondary">Результаты</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h4>Нет доступных опросов</h4>
+                <p>В настоящее время нет активных опросов для голосования.</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'polls:create_question' %}" class="btn btn-primary">Создать первый опрос</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <h1>Посты</h1>
+    <div class="col-md-12">
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends 'polls/base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Результаты: {{ question.question_text }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'polls:index' %}">Главная</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'polls:detail' question.id %}">Вопрос</a></li>
+                <li class="breadcrumb-item active">Результаты</li>
+            </ol>
+        </nav>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2 class="card-title mb-0">Результаты опроса</h2>
+            </div>
+            <div class="card-body">
+                <h3>{{ question.question_text }}</h3>
+
+                {% if question.description %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <p class="card-text">{{ question.description|linebreaks }}</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if question.image %}
+                <div class="mb-4">
+                    <img src="{{ question.image.url }}" class="img-fluid rounded" alt="{{ question.question_text }}">
+                </div>
+                {% endif %}
+
+                <div class="mt-4">
+                    <h4>Результаты голосования:</h4>
+                    <p class="text-muted">Всего голосов: <strong>{{ total_votes }}</strong></p>
+
+                    {% if choices %}
+                        <div class="list-group">
+                            {% for choice in choices %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="flex-grow-1">
+                                        <h6 class="mb-1">{{ choice.choice_text }}</h6>
+                                        <div class="progress mb-2" style="height: 25px;">
+                                            <div class="progress-bar
+                                                {% if choice.percentage > 50 %}bg-success
+                                                {% elif choice.percentage > 25 %}bg-info
+                                                {% else %}bg-warning{% endif %}"
+                                                role="progressbar"
+                                                style="width: {{ choice.percentage }}%;"
+                                                aria-valuenow="{{ choice.percentage }}"
+                                                aria-valuemin="0"
+                                                aria-valuemax="100">
+                                                {{ choice.percentage }}%
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="ml-3 text-right">
+                                        <span class="badge badge-primary badge-pill" style="font-size: 1.1em;">
+                                            {{ choice.votes }} голос{{ choice.votes|pluralize:"ов,а,ов" }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <p>Для этого вопроса нет вариантов ответа.</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Информация о голосовании -->
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6>Информация о голосовании:</h6>
+                    <ul class="mb-0">
+                        <li>Опубликовано: {{ question.pub_date|date:"d.m.Y H:i" }}</li>
+                        {% if question.end_date %}
+                        <li>Завершится: {{ question.end_date|date:"d.m.Y H:i" }}</li>
+                        {% else %}
+                        <li>Голосование бессрочное</li>
+                        {% endif %}
+                        {% if question.author %}
+                        <li>Автор: {{ question.author.username }}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{% url 'polls:detail' question.id %}" class="btn btn-outline-primary">
+                ← Вернуться к вопросу
+            </a>
+            <a href="{% url 'polls:index' %}" class="btn btn-secondary">
+                Назад к списку опросов
+            </a>
+
+            <!-- Кнопка для голосования, если еще можно голосовать -->
+            {% if question.can_vote and user.is_authenticated %}
+            <a href="{% url 'polls:detail' question.id %}" class="btn btn-primary">
+                Проголосовать
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

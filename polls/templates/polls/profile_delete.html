@@ -1,0 +1,23 @@
+{% extends 'polls/base.html' %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Удаление профиля</title>
+</head>
+<body>
+    <div class="content-section">
+        <form method="POST">
+            {% csrf_token %}
+            <fieldset>
+                <legend>Удаление профиля</legend>
+                <h2>Вы уверены, что хотите удалить свой профиль?</h2>
+                <p>Это действие нельзя отменить.</p>
+            </fieldset>
+            <div>
+                <button type="submit">Да, удалить</button>
+                <a href="{% url 'profile' %}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
