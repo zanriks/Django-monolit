@@ -1,0 +1,61 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}
+  {% if object %}
+    Редактировать пост
+  {% else %}
+    Новый пост
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>
+    {% if object %}
+      Редактировать пост
+    {% else %}
+      Создать новый пост
+    {% endif %}
+  </h2>
+
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label for="{{ form.title.id_for_label }}" class="form-label">{{ form.title.label }}</label>
+      {{ form.title }}
+      {% if form.title.errors %}
+        <div class="text-danger">{{ form.title.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="{{ form.content.id_for_label }}" class="form-label">{{ form.content.label }}</label>
+      {{ form.content }}
+      {% if form.content.errors %}
+        <div class="text-danger">{{ form.content.errors }}</div>
+      {% endif %}
+    </div>
+
+    <div class="mb-3">
+      <label for="{{ form.image.id_for_label }}" class="form-label">{{ form.image.label }}</label>
+      {{ form.image }}
+      {% if form.image.help_text %}
+        <small class="form-text text-muted">{{ form.image.help_text }}</small>
+      {% endif %}
+      {% if form.image.errors %}
+        <div class="text-danger">{{ form.image.errors }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      {% if object %}
+        Сохранить изменения
+      {% else %}
+        Опубликовать
+      {% endif %}
+    </button>
+    <a href="{% if object %}{% url 'polls:post_detail' object.pk %}{% else %}{% url 'polls:post_list' %}{% endif %}" class="btn btn-secondary">Отмена</a>
+  </form>
+</div>
+{% endblock %}

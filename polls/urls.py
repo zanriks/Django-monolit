@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import ChangeUserInfoView, BBPasswordChangeView, RegisterDoneView, RegisterUserView, DeleteUserView, IndexView
+from .views import ChangeUserInfoView, BBPasswordChangeView, RegisterDoneView, RegisterUserView, DeleteUserView, IndexView, PostListView, PostDetailView, PostCreateView, PostUpdateView, PostDeleteView
 
 app_name = 'polls'
 
@@ -18,4 +18,9 @@ urlpatterns = [
     path('accounts/login/', views.BBLoginView.as_view(), name='login'),
     path('accounts/logout/', views.logout_view, name='logout'),
     path('question/create/', views.create_question, name='create_question'),
+    path('post/', views.PostListView.as_view(), name='post_list'),
+    path('post/<int:pk>/', views.PostDetailView.as_view(), name='post_detail'),
+    path('post/new/', views.PostCreateView.as_view(), name='post_create'),
+    path('post/<int:pk>/edit/', views.PostUpdateView.as_view(), name='post_edit'),
+    path('post/<int:pk>/delete/', views.PostDeleteView.as_view(), name='post_delete'),
 ]

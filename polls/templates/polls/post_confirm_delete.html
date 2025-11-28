@@ -1,0 +1,30 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Удалить пост{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Подтверждение удаления</h2>
+
+  <div class="card text-bg-danger mb-3">
+    <div class="card-header">
+      Внимание!
+    </div>
+    <div class="card-body">
+      <h5 class="card-title">Вы уверены, что хотите удалить пост?</h5>
+      <p class="card-text">
+        <strong>«{{ object.title }}»</strong>
+      </p>
+      <p class="card-text">
+        Это действие нельзя отменить. Пост будет удалён навсегда.
+      </p>
+
+      <form method="post" style="display: inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Да, удалить</button>
+      </form>
+      <a href="{% url 'polls:post_detail' object.pk %}" class="btn btn-outline-light">Отмена</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

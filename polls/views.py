@@ -2,13 +2,15 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponseRedirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.template.context_processors import request
 from django import forms
-from .models import Question, Choice, Vote, AdvUser, Profile
+from .models import Question, Choice, Vote, AdvUser, Profile, Post
+from .forms import ChangeUserInfoForm, AdvUserCreationForm, QuestionForm, PostForm
 from django.urls import reverse
 from django.views import generic
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.views.generic import UpdateView, DeleteView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.views import PasswordChangeView
 from .forms import ChangeUserInfoForm, AdvUserCreationForm, QuestionForm
 from django.urls import reverse_lazy
@@ -17,39 +19,43 @@ from django.utils import timezone
 from django.contrib.auth import logout
 from django.views.generic.base import TemplateView
 
+
 class IndexView(generic.ListView):
     template_name = 'polls/index.html'
     context_object_name = 'latest_question_list'
+    paginate_by = 10
 
     def get_queryset(self):
-        now = timezone.now()
+        """Показываем только активные вопросы для обычных пользователей"""
         if self.request.user.is_staff:
+            # Администраторы видят все вопросы
             return Question.objects.order_by('-pub_date')
         else:
+            # Обычные пользователи видят только активные вопросы
+            now = timezone.now()
             return Question.objects.filter(
-                pub_date__lte=now,
-                end_date__gte=now
-            ) | Question.objects.filter(
-                pub_date__lte=now,
-                end_date__isnull=True
+                pub_date__lte=now
             ).order_by('-pub_date')
+
+    def get_context_data(self, **kwargs):
+        """Добавляем посты в контекст"""
+        context = super().get_context_data(**kwargs)
+
+        # Просто показываем все посты, если нет поля is_published
+        context['post_list'] = Post.objects.all().order_by('-created_at')
+
+        return context
 
 class DetailView(generic.DetailView):
     model = Question
     template_name = 'polls/detail.html'
 
     def get_queryset(self):
-        now = timezone.now()
         if self.request.user.is_staff:
             return Question.objects.all()
         else:
-            return Question.objects.filter(
-                pub_date__lte=now,
-                end_date__gte=now
-            ) | Question.objects.filter(
-                pub_date__lte=now,
-                end_date__isnull=True
-            )
+            now = timezone.now()
+            return Question.objects.filter(pub_date__lte=now)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -264,3 +270,47 @@ def create_question(request):
         'form': form,
         'choice_formset': choice_formset
     })
+
+class PostListView(ListView):
+    model = Post
+    template_name = 'polls/post_list.html'
+    context_object_name = 'posts'
+    paginate_by = 10
+
+    def get_queryset(self):
+        return Post.objects.select_related('author').order_by('-created_at')
+
+class PostDetailView(DetailView):
+    model = Post
+    template_name = 'polls/post_detail.html'
+    context_object_name = 'post'
+
+    def get_queryset(self):
+        return Post.objects.select_related('author')
+
+class PostCreateView(LoginRequiredMixin, CreateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'polls/post_form.html'
+    success_url = reverse_lazy('polls:post_list')
+
+    def form_valid(self, form):
+        form.instance.author = self.request.user
+        return super().form_valid(form)
+
+class PostUpdateView(LoginRequiredMixin, UpdateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'polls/post_form.html'
+    success_url = reverse_lazy('polls:post_list')
+
+    def get_queryset(self):
+        return self.model.objects.filter(author=self.request.user)
+
+class PostDeleteView(LoginRequiredMixin, DeleteView):
+    model = Post
+    template_name = 'polls/post_confirm_delete.html'
+    success_url = reverse_lazy('polls:post_list')
+
+    def get_queryset(self):
+        return self.model.objects.filter(author=self.request.user)

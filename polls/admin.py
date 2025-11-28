@@ -1,7 +1,5 @@
 from django.contrib import admin
-from django.db import models
 from .models import AdvUser, Profile, Question, Choice, Vote
-from django.utils import timezone
 
 @admin.register(AdvUser)
 class AdvUserAdmin(admin.ModelAdmin):
@@ -27,12 +25,14 @@ class QuestionAdmin(admin.ModelAdmin):
     
     def is_published(self, obj):
         # Проверяет, опубликован ли вопрос
+        from django.utils import timezone
         return obj.pub_date <= timezone.now()
-        is_published.boolean = True  # Отображать как иконку
-        is_published.short_description = 'Опубликован'
+    is_published.boolean = True  # Отображать как иконку
+    is_published.short_description = 'Опубликован'
     
     def can_vote(self, obj):
         # Проверяет, можно ли голосовать
+        from django.utils import timezone
         now = timezone.now()
         if obj.end_date:
             return obj.pub_date <= now <= obj.end_date

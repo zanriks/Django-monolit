@@ -48,11 +48,64 @@
     </div>
 </div>
 
-<div class="row">
+<div class="row mt-5">
     <h1>Посты</h1>
     <div class="col-md-12">
-
+        {% if post_list %}
+            <div class="row">
+                {% for post in post_list %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        {% if post.image %}
+                        <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}" style="height: 200px; object-fit: cover;">
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">{{ post.title }}</h5>
+                            <p class="card-text flex-grow-1">
+                                {{ post.content|truncatewords:25 }}
+                            </p>
+                            <small class="text-muted mt-auto">
+                                Автор: {{ post.author.username }} · {{ post.created_at|date:"d.m.Y H:i" }}
+                            </small>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'polls:post_detail' post.pk %}" class="btn btn-outline-info btn-sm">Читать</a>
+                            {% if user == post.author %}
+                                <a href="{% url 'polls:post_edit' post.pk %}" class="btn btn-outline-secondary btn-sm">Ред.</a>
+                                <a href="{% url 'polls:post_delete' post.pk %}" class="btn btn-outline-danger btn-sm">Уд.</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <p>Пока нет ни одного поста.</p>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'polls:post_create' %}" class="btn btn-primary">Написать первый пост</a>
+                {% endif %}
+            </div>
+        {% endif %}
     </div>
 </div>
+
+{% if is_paginated %}
+  <nav aria-label="Страницы">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1">Первая</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">«</a></li>
+      {% endif %}
+
+      <li class="page-item disabled"><span class="page-link">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span></li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">»</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
 
 {% endblock %}
